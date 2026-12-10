@@ -1657,6 +1657,7 @@ mod tests {
                 ),
                 focus_follows_mouse: Some(
                     FocusFollowsMouse {
+                        outputs_only: None,
                         max_scroll_amount: None,
                     },
                 ),
@@ -1708,6 +1709,7 @@ mod tests {
                                 on_demand: true,
                             },
                         ),
+                        drm_lease: false,
                         focus_at_startup: true,
                         background_color: Some(
                             Color {
@@ -1750,6 +1752,7 @@ mod tests {
                         ),
                         modeline: None,
                         variable_refresh_rate: None,
+                        drm_lease: false,
                         focus_at_startup: false,
                         background_color: None,
                         backdrop_color: None,
@@ -1780,6 +1783,7 @@ mod tests {
                             },
                         ),
                         variable_refresh_rate: None,
+                        drm_lease: false,
                         focus_at_startup: false,
                         background_color: None,
                         backdrop_color: None,
@@ -2313,9 +2317,9 @@ mod tests {
                             ),
                         ),
                     ),
-                    open_on_output: Some(
+                    open_on_output: [
                         "eDP-1",
-                    ),
+                    ],
                     open_on_workspace: None,
                     open_maximized: Some(
                         true,
@@ -2333,6 +2337,7 @@ mod tests {
                     on_xdg_activate: Some(
                         Ignore,
                     ),
+                    grab_mouse_when_focused: None,
                     min_width: None,
                     min_height: None,
                     max_width: None,
@@ -2422,6 +2427,7 @@ mod tests {
                         ),
                     ),
                     tiled_state: None,
+                    offscreen_fps: None,
                     background_effect: BackgroundEffectRule {
                         xray: None,
                         blur: None,
@@ -2458,7 +2464,10 @@ mod tests {
                     excludes: [],
                     opacity: None,
                     block_out_from: Some(
-                        Screencast,
+                        BlockOutFrom {
+                            target: Screencast,
+                            kind: Fill,
+                        },
                     ),
                     shadow: ShadowRule {
                         off: false,
@@ -2472,6 +2481,7 @@ mod tests {
                     },
                     geometry_corner_radius: None,
                     place_within_backdrop: None,
+                    focus_on_type_in_overview: None,
                     baba_is_float: None,
                     background_effect: BackgroundEffectRule {
                         xray: None,
