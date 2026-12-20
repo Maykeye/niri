@@ -56,7 +56,7 @@ def query_niri():
     assert process.stdout is not None
     while True:
         line = process.stdout.readline()
-        if line is None:
+        if not line:
             break
         on_niri_event(line)
 

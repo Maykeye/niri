@@ -777,6 +777,10 @@ pub struct State {
     pub backend: Backend,
     pub niri: Niri,
     pub keybinding_group: Option<usize>,
+    /// Last-seen overview-open state, used to detect overview transitions that
+    /// bypass the action/pointer paths (hot corner, grabs, DnD) for keybinding
+    /// group sync.
+    overview_group_sync: bool,
     pub spawner: spawning::Spawner,
 }
 
@@ -827,6 +831,7 @@ impl State {
             backend,
             niri,
             keybinding_group: None,
+            overview_group_sync: false,
             spawner,
         };
 
@@ -924,6 +929,15 @@ impl State {
         // Needs to be called after updating the keyboard focus.
         #[cfg(feature = "dbus")]
         self.niri.refresh_a11y();
+
+        // Keep the keybinding group in sync with the overview state. Covers overview
+        // toggles that don't go through the action or pointer-button paths (hot corner,
+        // move/touch grabs, DnD hold), which mutate the layout directly.
+        let overview_open = self.niri.layout.is_overview_open();
+        if overview_open != self.overview_group_sync {
+            self.overview_group_sync = overview_open;
+            self.set_keybinding_group_from_overview_state();
+        }
     }
 
     /// Stop sessions whose source is gone and sync buffer constraints. Runs as
@@ -1764,8 +1778,10 @@ impl State {
 
         self.niri.config_error_notification.hide();
 
-        // Reset active keybinding group
-        self.keybinding_group = None;
+        // Reset active keybinding group, notifying IPC listeners if it was set.
+        if self.keybinding_group.take().is_some() {
+            self.ipc_keybinding_group_changed();
+        }
 
         // Find & orphan removed named workspaces.
         let mut removed_workspaces: Vec<String> = vec![];

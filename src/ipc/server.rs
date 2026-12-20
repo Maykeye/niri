@@ -595,7 +595,7 @@ impl State {
                 .0
                 .get(idx)
                 .map(|grp| grp.name.clone())
-                .unwrap_or_else(|| format!("<invlaid group {idx}>"))
+                .unwrap_or_else(|| format!("<invalid group {idx}>"))
         });
         let event = Event::KeybindingGroupChanged { name };
         server.send_event(event);

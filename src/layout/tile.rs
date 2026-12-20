@@ -1239,7 +1239,6 @@ impl<W: LayoutElement> Tile<W> {
                     LayoutElementRenderElement::Wayland(elem).into()
                 }
                 LayoutElementRenderElement::SolidColor(elem) => {
-                    println!("SOLID");
                     // In this branch we're rendering a blocked-out window with a solid
                     // color. We need to render it with a rounded corner shader even if
                     // clip_to_geometry is false, because in this case we're assuming that

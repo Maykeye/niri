@@ -881,11 +881,11 @@ impl State {
 
     pub fn set_keybinding_group(&mut self, new_group: Option<&str>) {
         let group_name = new_group.unwrap_or("");
-        // TODO: is emtpy name ok for usual group?
-        if group_name.is_empty() {
-            self.keybinding_group = None;
+        // TODO: is empty name ok for usual group?
+        let new_idx = if group_name.is_empty() {
+            None
         } else {
-            self.keybinding_group = self
+            let idx = self
                 .niri
                 .config
                 .borrow()
@@ -893,13 +893,19 @@ impl State {
                 .0
                 .iter()
                 .position(|grp| grp.name == group_name);
-            if self.keybinding_group.is_none() {
+            if idx.is_none() {
                 // TODO: display popup? send event "tried to select nonexisting group?"
                 warn!("Can't find bind_group \"{group_name}\"");
             }
-        }
+            idx
+        };
 
-        self.ipc_keybinding_group_changed();
+        // Only emit the IPC event when the group actually changed, so the per-frame
+        // overview sync in State::refresh can call this unconditionally.
+        if self.keybinding_group != new_idx {
+            self.keybinding_group = new_idx;
+            self.ipc_keybinding_group_changed();
+        }
     }
     pub const OVERVIEW_BIND_GROUP: &'static str = "overview";
     pub fn set_keybinding_group_from_overview_state(&mut self) {
@@ -3796,7 +3802,7 @@ impl State {
         }
 
         // TODO: sync in some better way to not grep every toggle_overview in existence
-        let old_overiew = self.niri.layout.is_overview_open();
+        let old_overview = self.niri.layout.is_overview_open();
         pointer.button(
             self,
             &ButtonEvent {
@@ -3807,7 +3813,7 @@ impl State {
             },
         );
 
-        if old_overiew != self.niri.layout.is_overview_open() {
+        if old_overview != self.niri.layout.is_overview_open() {
             self.set_keybinding_group_from_overview_state();
         }
 
@@ -6283,13 +6289,13 @@ fn make_binds_iter<'a>(
     // Screenshot UI binds already disable themselves when it's closed.
     let screenshot_binds = screenshot_ui.binds();
 
-    // TODO: put active_binds ver screenshot binds? I don't have group for screenshot so whatever
+    // TODO: put active_binds vs screenshot binds? I don't have group for screenshot so whatever
     let overview_binds = overview_focused
         .then(hardcoded_overview_binds)
         .into_iter()
         .flatten();
 
-    // The precedence is screenshot UI, then general, then MRU binds.
+    // The precedence is screenshot UI, then the active bind group, then general, then MRU binds.
     let all_binds = screenshot_binds
         .chain(active_binds)
         .chain(general_binds)
